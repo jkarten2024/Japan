@@ -324,6 +324,207 @@
             color: white;
             border-radius: 5px;
         }
+        .city-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .city-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .city-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .city-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        .city-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .map-container {
+            display: none;
+        }
+        .map-container.active {
+            display: block;
+        }
+        .map-frame {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        .back-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .back-button:hover {
+            transform: scale(1.05);
+        }
+        .location-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .location-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .location-item h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .custom-map {
+            position: relative;
+            width: 100%;
+            height: 800px;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            overflow: visible;
+            background-size: cover;
+            background-position: center;
+        }
+        .custom-map::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+        .map-pin {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .map-pin:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            z-index: 100;
+        }
+        .pin-hotel { background: #ff4444; }
+        .pin-food { background: #4444ff; }
+        .pin-attraction { background: #44ff44; }
+        .pin-nightlife { background: #ff44ff; }
+        .pin-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pin-label {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75em;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .map-pin:hover .pin-label {
+            display: block;
+        }
+        .pin-text {
+            transform: rotate(45deg);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .map-legend {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .area-label {
+            position: absolute;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+        .street-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .street-horizontal {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 3px rgba(0,0,0,0.2);
+        }
+        .street-vertical {
+            position: absolute;
+            height: 100%;
+            width: 3px;
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 3px rgba(0,0,0,0.2);
+        }
+        .street-major {
+            background: rgba(255, 255, 255, 0.8);
+            height: 5px;
+        }
+        .street-major.street-vertical {
+            width: 5px;
+        }
         @media (max-width: 768px) {
             .cost-summary, .checklist { grid-template-columns: 1fr; }
             .tab { padding: 15px 20px; font-size: 1em; }
@@ -347,7 +548,6 @@
         <div class="tabs">
             <button class="tab active" onclick="showTab('itinerary')">📅 Itinerary</button>
             <button class="tab" onclick="showTab('calendar')">📆 Calendar</button>
-            <button class="tab" onclick="showTab('budget')">💰 Budget</button>
             <button class="tab" onclick="showTab('checklist')">✓ Packing</button>
             <button class="tab" onclick="showTab('must-do')">⭐ Must-Do</button>
         </div>
@@ -588,6 +788,17 @@
                 </div>
 
                 <div class="activity-card">
+                    <span class="activity-type experience">🐒 Monkey Park</span>
+                    <div class="activity-title">Arashiyama Monkey Park Iwatayama</div>
+                    <p>Mountain park with wild Japanese macaque monkeys • Amazing views of Kyoto</p>
+                    <div class="cost-display">~$24 total</div>
+                    <div class="cost-breakdown">~$6/person entrance fee</div>
+                    <a href="https://www.google.com/maps/place/Arashiyama+Monkey+Park+Iwatayama" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.japan-guide.com/e/e3912.html" target="_blank" class="link-btn">📖 Guide</a>
+                    <a href="https://www.kmpi.co.jp/english/" target="_blank" class="link-btn">ℹ️ Official Site</a>
+                </div>
+
+                <div class="activity-card">
                     <span class="activity-type experience">🥷 Ninja Experience</span>
                     <div class="activity-title">Ninja Hands-on Lesson</div>
                     <div class="cost-display">$374.60 total</div>
@@ -777,28 +988,29 @@
                 </div>
                 <div class="calendar-day active">
                     <div class="calendar-date">14</div>
-                    <div class="calendar-location">📍 Tokyo</div>
+                    <div class="calendar-location">📍 Tokyo - East</div>
                     <div class="calendar-activities">
-                        <div class="calendar-activity">Sensoji Temple & Asakusa</div>
-                        <div class="calendar-activity">Wagyu Bros lunch</div>
-                        <div class="calendar-activity">Harajuku shopping</div>
+                        <div class="calendar-activity">Asakusa: Sensoji Temple</div>
+                        <div class="calendar-activity">Lunch: Wagyu Bros</div>
+                        <div class="calendar-activity">Explore Asakusa market</div>
                     </div>
                 </div>
                 <div class="calendar-day active">
                     <div class="calendar-date">15</div>
-                    <div class="calendar-location">📍 Tokyo</div>
+                    <div class="calendar-location">📍 Tokyo - West</div>
                     <div class="calendar-activities">
-                        <div class="calendar-activity">Jangara Ramen (Ginza)</div>
-                        <div class="calendar-activity">Ginza shopping</div>
+                        <div class="calendar-activity">Harajuku: Takeshita shopping</div>
                         <div class="calendar-activity">Shibuya Crossing</div>
+                        <div class="calendar-activity">Night: CE LA VI Club</div>
                     </div>
                 </div>
                 <div class="calendar-day active">
                     <div class="calendar-date">16</div>
-                    <div class="calendar-location">📍 Tokyo</div>
+                    <div class="calendar-location">📍 Tokyo - Central</div>
                     <div class="calendar-activities">
-                        <div class="calendar-activity">Free day - explore Tokyo</div>
-                        <div class="calendar-activity">CE LA VI Club (night)</div>
+                        <div class="calendar-activity">Ginza: Jangara Ramen</div>
+                        <div class="calendar-activity">Ginza shopping district</div>
+                        <div class="calendar-activity">Imperial Palace area</div>
                     </div>
                 </div>
                 <div class="calendar-day active">
@@ -830,20 +1042,20 @@
                 </div>
                 <div class="calendar-day active">
                     <div class="calendar-date">20</div>
-                    <div class="calendar-location">📍 Kyoto</div>
+                    <div class="calendar-location">📍 Kyoto - South</div>
                     <div class="calendar-activities">
                         <div class="calendar-activity">Fushimi Inari (early morning)</div>
-                        <div class="calendar-activity">E-bike tour (Hidden Kyoto)</div>
-                        <div class="calendar-activity">Moon Ramen dinner</div>
+                        <div class="calendar-activity">E-bike tour (Central/East)</div>
+                        <div class="calendar-activity">Gion: Jam and Sake Bar</div>
                     </div>
                 </div>
                 <div class="calendar-day active">
                     <div class="calendar-date">21</div>
-                    <div class="calendar-location">📍 Kyoto/Nara</div>
+                    <div class="calendar-location">📍 Kyoto - West</div>
                     <div class="calendar-activities">
-                        <div class="calendar-activity">Nara early morning tour</div>
-                        <div class="calendar-activity">Ninja hands-on lesson</div>
-                        <div class="calendar-activity">Jam and Sake Bar (night)</div>
+                        <div class="calendar-activity">Arashiyama: Monkey Park</div>
+                        <div class="calendar-activity">Arashiyama: Bamboo Forest</div>
+                        <div class="calendar-activity">Downtown: Moon Ramen & Nishiki</div>
                     </div>
                 </div>
                 <div class="calendar-day active">
@@ -898,43 +1110,6 @@
                 <div class="calendar-day inactive"><div class="calendar-date">30</div></div>
                 <div class="calendar-day inactive"><div class="calendar-date">31</div></div>
                 <div class="calendar-day inactive"><div class="calendar-date">1</div></div>
-            </div>
-        </div>
-
-        <!-- BUDGET TAB -->
-        <div id="budget" class="tab-content">
-            <h2 style="margin-bottom: 20px;">Budget Tracker</h2>
-            <div class="budget-tracker">
-                <h3>Add Custom Expenses</h3>
-                <div class="budget-input">
-                    <input type="text" id="expense-name" placeholder="Expense name (e.g., Dinner at Izakaya)">
-                    <input type="number" id="expense-amount" placeholder="Amount ($)">
-                    <button onclick="addExpense()">Add Expense</button>
-                </div>
-                <div class="expense-list" id="expense-list"></div>
-                <div style="margin-top: 20px; padding: 20px; background: white; border-radius: 10px;">
-                    <h3>Custom Expenses Total</h3>
-                    <div style="font-size: 2em; color: #ff6b6b; font-weight: bold;" id="custom-total">$0.00</div>
-                    <p style="color: #666; margin-top: 10px;">Per person: <span id="custom-per-person">$0.00</span></p>
-                </div>
-            </div>
-
-            <div class="cost-summary" style="margin-top: 30px;">
-                <div class="cost-card">
-                    <h3>Pre-Booked Total</h3>
-                    <div class="amount">$3,687</div>
-                    <p style="font-size: 0.9em; margin-top: 10px;">$922/person</p>
-                </div>
-                <div class="cost-card">
-                    <h3>Custom Expenses</h3>
-                    <div class="amount" id="custom-total-card">$0</div>
-                    <p style="font-size: 0.9em; margin-top: 10px;"><span id="custom-per-person-card">$0</span>/person</p>
-                </div>
-                <div class="cost-card">
-                    <h3>Grand Total</h3>
-                    <div class="amount" id="grand-total">$3,687</div>
-                    <p style="font-size: 0.9em; margin-top: 10px;"><span id="grand-per-person">$922</span>/person</p>
-                </div>
             </div>
         </div>
 
@@ -1095,46 +1270,17 @@
             document.getElementById(tabName).classList.add('active');
         }
 
-        let expenses = [];
-        function addExpense() {
-            const name = document.getElementById('expense-name').value;
-            const amount = parseFloat(document.getElementById('expense-amount').value);
-            if (!name || !amount) return alert('Please fill in both fields');
-            expenses.push({name, amount});
-            document.getElementById('expense-name').value = '';
-            document.getElementById('expense-amount').value = '';
-            renderExpenses();
+        // Map tab functions
+        function showCityMap(city) {
+            document.getElementById('city-selector').style.display = 'none';
+            document.getElementById(city + '-map').classList.add('active');
         }
 
-        function removeExpense(index) {
-            expenses.splice(index, 1);
-            renderExpenses();
-        }
-
-        function renderExpenses() {
-            const list = document.getElementById('expense-list');
-            const total = expenses.reduce((sum, e) => sum + e.amount, 0);
-            const perPerson = total / 4;
-
-            list.innerHTML = expenses.map((e, i) => `
-                <div class="expense-item">
-                    <div>
-                        <strong>${e.name}</strong><br>
-                        <span style="color: #666;">Total: $${e.amount.toFixed(2)} • Per person: $${(e.amount/4).toFixed(2)}</span>
-                    </div>
-                    <button onclick="removeExpense(${i})">Remove</button>
-                </div>
-            `).join('');
-
-            document.getElementById('custom-total').textContent = `$${total.toFixed(2)}`;
-            document.getElementById('custom-per-person').textContent = `$${perPerson.toFixed(2)}`;
-            document.getElementById('custom-total-card').textContent = `$${Math.round(total)}`;
-            document.getElementById('custom-per-person-card').textContent = `$${Math.round(perPerson)}`;
-
-            const grandTotal = 3687 + total;
-            const grandPerPerson = grandTotal / 4;
-            document.getElementById('grand-total').textContent = `$${Math.round(grandTotal)}`;
-            document.getElementById('grand-per-person').textContent = `$${Math.round(grandPerPerson)}`;
+        function backToCitySelector() {
+            document.querySelectorAll('.map-container').forEach(map => {
+                map.classList.remove('active');
+            });
+            document.getElementById('city-selector').style.display = 'grid';
         }
     </script>
 </body>
