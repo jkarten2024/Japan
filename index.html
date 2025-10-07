@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alex & Friends Japan Trip 🇯🇵</title>
+    <title>Japan Trip</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -253,62 +253,359 @@
         }
         .must-do-item h3 { margin-bottom: 10px; font-size: 1.1em; }
         .must-do-item ul { list-style-position: inside; }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .calendar-day {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 150px;
+            border: 2px solid #e9ecef;
+            transition: transform 0.2s;
+        }
+        .calendar-day:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .calendar-day.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        .calendar-day.inactive {
+            background: #e9ecef;
+            opacity: 0.5;
+        }
+        .calendar-date {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .calendar-location {
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+        .calendar-day.active .calendar-location {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        .calendar-activities {
+            font-size: 0.8em;
+            line-height: 1.6;
+        }
+        .calendar-activity {
+            margin-bottom: 5px;
+            padding-left: 10px;
+            position: relative;
+        }
+        .calendar-activity::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+        }
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .calendar-header div {
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 5px;
+        }
+        .city-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .city-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .city-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .city-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        .city-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .map-container {
+            display: none;
+        }
+        .map-container.active {
+            display: block;
+        }
+        .map-frame {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        .back-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .back-button:hover {
+            transform: scale(1.05);
+        }
+        .location-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .location-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .location-item h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .custom-map {
+            position: relative;
+            width: 100%;
+            height: 800px;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            overflow: visible;
+            background-size: cover;
+            background-position: center;
+        }
+        .custom-map::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+        .map-pin {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .map-pin:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            z-index: 100;
+        }
+        .pin-hotel { background: #ff4444; }
+        .pin-food { background: #4444ff; }
+        .pin-attraction { background: #44ff44; }
+        .pin-nightlife { background: #ff44ff; }
+        .pin-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pin-label {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75em;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .map-pin:hover .pin-label {
+            display: block;
+        }
+        .pin-text {
+            transform: rotate(45deg);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .map-legend {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .area-label {
+            position: absolute;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+        .street-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .street-horizontal {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 3px rgba(0,0,0,0.2);
+        }
+        .street-vertical {
+            position: absolute;
+            height: 100%;
+            width: 3px;
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 3px rgba(0,0,0,0.2);
+        }
+        .street-major {
+            background: rgba(255, 255, 255, 0.8);
+            height: 5px;
+        }
+        .street-major.street-vertical {
+            width: 5px;
+        }
         @media (max-width: 768px) {
             .cost-summary, .checklist { grid-template-columns: 1fr; }
             .tab { padding: 15px 20px; font-size: 1em; }
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+            .calendar-header {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🇯🇵 Alex & Friends Japan Trip</h1>
+            <h1>🇯🇵 Japan Trip</h1>
+            <p style="font-size: 1.2em; margin-bottom: 10px; font-style: italic;">Aaron • Jared • Alex • Zaza: The Land of the Rising Sun Awaits</p>
             <p>October 12-26, 2025 • 4 People • 14 Days</p>
         </div>
 
         <div class="tabs">
-            <button class="tab active" onclick="showTab('flights')">✈️ Flights</button>
-            <button class="tab" onclick="showTab('itinerary')">📅 Itinerary</button>
-            <button class="tab" onclick="showTab('budget')">💰 Budget</button>
+            <button class="tab active" onclick="showTab('itinerary')">📅 Itinerary</button>
+            <button class="tab" onclick="showTab('calendar')">📆 Calendar</button>
+            <button class="tab" onclick="showTab('map')">🗺️ Map</button>
             <button class="tab" onclick="showTab('checklist')">✓ Packing</button>
             <button class="tab" onclick="showTab('must-do')">⭐ Must-Do</button>
         </div>
 
-        <!-- FLIGHTS TAB -->
-        <div id="flights" class="tab-content active">
-            <h2 style="margin-bottom: 20px;">Flight Information</h2>
-            <div class="activity-card">
-                <span class="activity-type transport">✈️ Outbound</span>
-                <div class="activity-title">United Airlines UA 881</div>
-                <p><strong>Date:</strong> October 12, 2025</p>
-                <p><strong>Route:</strong> Chicago O'Hare (ORD) → Tokyo Haneda (HND)</p>
-                <p><strong>Note:</strong> Arrive next day due to time difference</p>
-                <a href="https://www.united.com/en/us/flightstatus" target="_blank" class="link-btn">Flight Status</a>
-                <a href="https://www.google.com/maps/place/Tokyo+Haneda+Airport" target="_blank" class="link-btn">HND Airport Map</a>
-            </div>
-            <div class="activity-card">
-                <span class="activity-type transport">✈️ Return</span>
-                <div class="activity-title">United Airlines UA 882</div>
-                <p><strong>Date:</strong> October 26, 2025</p>
-                <p><strong>Route:</strong> Tokyo Haneda (HND) → Chicago O'Hare (ORD)</p>
-                <a href="https://www.united.com/en/us/flightstatus" target="_blank" class="link-btn">Flight Status</a>
-            </div>
-        </div>
-
         <!-- ITINERARY TAB -->
-        <div id="itinerary" class="tab-content">
+        <div id="itinerary" class="tab-content active">
             <div class="cost-summary">
                 <div class="cost-card">
-                    <h3>Total (4 People)</h3>
+                    <h3>🏨 Hotels</h3>
                     <div class="amount">$3,687</div>
+                    <p style="font-size: 0.9em; margin-top: 10px;">$922/person</p>
                 </div>
                 <div class="cost-card">
-                    <h3>Per Person</h3>
-                    <div class="amount">$922</div>
+                    <h3>🚄 Transport</h3>
+                    <div class="amount">$1,214</div>
+                    <p style="font-size: 0.9em; margin-top: 10px;">$304/person</p>
                 </div>
                 <div class="cost-card">
-                    <h3>Per Day</h3>
-                    <div class="amount">$66</div>
+                    <h3>🎫 Day Trips</h3>
+                    <div class="amount">$2,257</div>
+                    <p style="font-size: 0.9em; margin-top: 10px;">$564/person</p>
+                </div>
+                <div class="cost-card">
+                    <h3>🍜 Food Est.</h3>
+                    <div class="amount">~$980</div>
+                    <p style="font-size: 0.9em; margin-top: 10px;">~$245/person</p>
+                </div>
+                <div class="cost-card">
+                    <h3>🍸 Nightlife Est.</h3>
+                    <div class="amount">~$560</div>
+                    <p style="font-size: 0.9em; margin-top: 10px;">~$140/person</p>
+                </div>
+                <div class="cost-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);">
+                    <h3>💰 GRAND TOTAL</h3>
+                    <div class="amount">~$8,698</div>
+                    <p style="font-size: 0.9em; margin-top: 10px;">~$2,175/person</p>
+                </div>
+            </div>
+
+            <!-- DEPARTURE FLIGHT Oct 12 -->
+            <div class="day-section">
+                <div class="day-header">
+                    <h2>✈️ October 12, 2025 • Departure</h2>
+                </div>
+
+                <div class="activity-card">
+                    <span class="activity-type transport">✈️ Outbound Flight</span>
+                    <div class="activity-title">United Airlines UA 881</div>
+                    <p><strong>Departure:</strong> 12:50 PM CDT from Chicago O'Hare (ORD) Terminal 1</p>
+                    <p><strong>Arrival:</strong> 3:55 PM JST on Oct 13 at Tokyo Haneda (HND) Terminal 3</p>
+                    <p><strong>Duration:</strong> 13h 15min • <strong>Distance:</strong> 6,326 miles</p>
+                    <p><strong>Aircraft:</strong> Boeing 787-10</p>
+                    <div class="review">⏰ Arrives next day (Oct 13) due to International Date Line crossing</div>
+                    <a href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpEEgoyMDI1LTEwLTEyIh8KA09SRBIKMjAyNS0xMC0xMhoDSE5EKgJVQTIDODgxagwIAhIIL20vMDFfZDRyBwgBEgNITkQaRBIKMjAyNS0xMC0yNiIfCgNITkQSCjIwMjUtMTAtMjYaA09SRCoCVUEyAzg4MmoHCAESA0hORHIMCAISCC9tLzAxX2Q0QAFIAXABggELCP___________wGYAQE&tfu=CmxDalJJZFd4TFpHdE1ObkpGUzFWQlFWcDZSVkZDUnkwdExTMHRMUzB0TFMxdmVXOWhOMEZCUVVGQlIycHNhV2k0UW1WalluZEJFZ1ZWUVRnNE1ob0xDT1hPREJBQ0dnTlZVMFE0SEhEbHpndz0SAggAIgYKATAKATE" target="_blank" class="link-btn">✈️ Flight Details</a>
+                    <a href="https://www.flightaware.com/live/flight/UAL881" target="_blank" class="link-btn">📊 Track Live</a>
+                    <a href="https://www.google.com/maps/place/Tokyo+Haneda+Airport" target="_blank" class="link-btn">📍 HND Map</a>
+                    <a href="https://www.google.com/maps/place/Chicago+O'Hare+International+Airport" target="_blank" class="link-btn">📍 ORD Map</a>
                 </div>
             </div>
 
@@ -332,6 +629,8 @@
                     <span class="activity-type food">🍜 Must Try</span>
                     <div class="activity-title">Kyushu Jangara Ramen (Ginza)</div>
                     <div class="review">⭐ "Best ramen in Japan. Get the 1A. Changed my life" - Friend Review</div>
+                    <div class="cost-display">~$60 total</div>
+                    <div class="cost-breakdown">~$15/person (estimated)</div>
                     <a href="https://www.google.com/maps/search/Kyushu+Jangara+Ramen+Ginza" target="_blank" class="link-btn">📍 Location</a>
                     <a href="https://www.reddit.com/r/JapanTravel/search?q=jangara+ramen" target="_blank" class="link-btn">💬 Reddit Reviews</a>
                 </div>
@@ -340,23 +639,34 @@
                     <span class="activity-type experience">🏯 Sightseeing</span>
                     <div class="activity-title">Sensoji Temple & Asakusa</div>
                     <div class="review">⭐ "Temple + market area super cool. Lunch at Wagyu Bros - best burger ever"</div>
+                    <div class="cost-display">~$80 total</div>
+                    <div class="cost-breakdown">Free temple entry + ~$20/person for Wagyu Bros lunch</div>
                     <a href="https://www.google.com/maps/place/Senso-ji+Temple" target="_blank" class="link-btn">📍 Temple</a>
                     <a href="https://www.google.com/maps/search/Wagyu+Mafia+Asakusa" target="_blank" class="link-btn">🍔 Wagyu Bros</a>
+                    <a href="https://www.senso-ji.jp/english/" target="_blank" class="link-btn">ℹ️ Temple Info</a>
+                    <a href="https://www.japan-guide.com/e/e3001.html" target="_blank" class="link-btn">📖 Guide</a>
                 </div>
 
                 <div class="activity-card">
                     <span class="activity-type experience">🛍️ Shopping</span>
                     <div class="activity-title">Harajuku Takeshita Street</div>
                     <div class="review">⭐ "Best shopping in Tokyo. Cool stores and thrift shops. Try I am donut?"</div>
+                    <div class="cost-display">Variable</div>
+                    <div class="cost-breakdown">Free to walk • Shopping budget varies • I am donut ~$5/person</div>
                     <a href="https://www.google.com/maps/place/Takeshita+Street" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.japan-guide.com/e/e3006.html" target="_blank" class="link-btn">📖 Guide</a>
+                    <a href="https://www.google.com/maps/search/I+am+donut+Harajuku" target="_blank" class="link-btn">🍩 I am donut</a>
                 </div>
 
                 <div class="activity-card">
                     <span class="activity-type nightlife">🍸 Nightlife</span>
                     <div class="activity-title">CE LA VI Rooftop Club (Shibuya)</div>
                     <div class="review">⭐ "Awesome rooftop views. Outdoor area: pop/rap. Inside: techno. Arrive 12am, stay til 4am"</div>
+                    <div class="cost-display">~$200-300 total</div>
+                    <div class="cost-breakdown">~$50-75/person for cover + drinks</div>
                     <a href="https://www.google.com/maps/search/CE+LA+VI+Tokyo" target="_blank" class="link-btn">📍 Location</a>
-                    <a href="https://tokyo.celavi.com/" target="_blank" class="link-btn">🎫 Info</a>
+                    <a href="https://tokyo.celavi.com/" target="_blank" class="link-btn">🎫 Official Site</a>
+                    <a href="https://www.tripadvisor.com/Attraction_Review-g1066457-d12865315-Reviews-CÉ_LA_VI_Tokyo-Shibuya_Tokyo_Tokyo_Prefecture_Kanto.html" target="_blank" class="link-btn">💬 Reviews</a>
                 </div>
             </div>
 
@@ -381,6 +691,7 @@
                     <div class="cost-display">$525.39 total</div>
                     <div class="cost-breakdown">$131.35/person</div>
                     <a href="https://www.google.com/maps/search/SOKI+KANAZAWA" target="_blank" class="link-btn">📍 Map</a>
+                    <a href="https://www.booking.com/search.html?ss=SOKI+KANAZAWA" target="_blank" class="link-btn">🏨 Book</a>
                 </div>
 
                 <div class="activity-card">
@@ -388,7 +699,8 @@
                     <div class="activity-title">Samurai, Matcha, Gardens & Geisha</div>
                     <div class="cost-display">$631.20 total</div>
                     <div class="cost-breakdown">$157.80/person</div>
-                    <a href="https://www.viator.com/searchResults/all?text=Kanazawa+samurai+geisha" target="_blank" class="link-btn">🎫 Book</a>
+                    <a href="https://www.viator.com/searchResults/all?text=Kanazawa+samurai+geisha" target="_blank" class="link-btn">🎫 Book on Viator</a>
+                    <a href="https://www.japan-guide.com/e/e4100.html" target="_blank" class="link-btn">📖 Kanazawa Guide</a>
                 </div>
 
                 <div class="activity-card">
@@ -397,6 +709,8 @@
                     <div class="cost-display">$147.80 total</div>
                     <div class="cost-breakdown">$36.95/person</div>
                     <a href="https://www.pref.ishikawa.jp/siro-niwa/kenrokuen/e/" target="_blank" class="link-btn">🏯 Official Site</a>
+                    <a href="https://www.google.com/maps/place/Kenrokuen+Garden" target="_blank" class="link-btn">📍 Map</a>
+                    <a href="https://www.japan-guide.com/e/e4108.html" target="_blank" class="link-btn">📖 Guide</a>
                 </div>
             </div>
 
@@ -408,9 +722,11 @@
 
                 <div class="activity-card">
                     <span class="activity-type transport">🚄 Transport</span>
-                    <div class="activity-title">Train Kanazawa → Kyoto</div>
+                    <div class="activity-title">Shinkansen Kanazawa → Kyoto</div>
                     <div class="cost-display">$183.80 total</div>
                     <div class="cost-breakdown">$45.95/person</div>
+                    <a href="https://www.jrpass.com/" target="_blank" class="link-btn">🎫 JR Pass Info</a>
+                    <a href="https://www.hyperdia.com/en/" target="_blank" class="link-btn">🚄 Route Planner</a>
                 </div>
 
                 <div class="activity-card">
@@ -419,7 +735,8 @@
                     <p>3 nights • 21 min walk from station</p>
                     <div class="cost-display">$792.00 total</div>
                     <div class="cost-breakdown">$198.00/person</div>
-                    <a href="https://www.vrbo.com/search/keywords:kyoto-gojo" target="_blank" class="link-btn">🏠 VRBO</a>
+                    <a href="https://www.vrbo.com/search/keywords:kyoto-gojo" target="_blank" class="link-btn">🏠 VRBO Search</a>
+                    <a href="https://www.google.com/maps/search/MONday+KYOTO+GOJO" target="_blank" class="link-btn">📍 Map</a>
                 </div>
 
                 <div class="activity-card">
@@ -427,6 +744,8 @@
                     <div class="activity-title">Fushimi Inari Hiking Tour (Early Morning)</div>
                     <div class="review">⭐ "Hidden hiking tour avoids crowds. Scenic hike up the mountain. Must do!"</div>
                     <a href="https://www.google.com/maps/place/Fushimi+Inari" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://inari.jp/en/" target="_blank" class="link-btn">ℹ️ Official Site</a>
+                    <a href="https://www.japan-guide.com/e/e3915.html" target="_blank" class="link-btn">📖 Guide</a>
                 </div>
 
                 <div class="activity-card">
@@ -435,21 +754,28 @@
                     <p>⚠️ Available Oct 20 only (not Oct 19)</p>
                     <div class="cost-display">$485.32 total</div>
                     <div class="cost-breakdown">$121.33/person</div>
-                    <a href="https://www.viator.com/searchResults/all?text=Kyoto+e-bike" target="_blank" class="link-btn">🎫 Book</a>
+                    <a href="https://www.viator.com/searchResults/all?text=Kyoto+e-bike" target="_blank" class="link-btn">🎫 Book on Viator</a>
+                    <a href="https://www.getyourguide.com/kyoto-l193/e-bike-tours-tc196/" target="_blank" class="link-btn">🎫 GetYourGuide</a>
                 </div>
 
                 <div class="activity-card">
                     <span class="activity-type food">🍜 Must Try</span>
                     <div class="activity-title">Moon Ramen (Nishiki Market)</div>
                     <div class="review">⭐ "Wagyu ramen is fire. Prob best restaurant in Kyoto. Very Americanized"</div>
+                    <div class="cost-display">~$100 total</div>
+                    <div class="cost-breakdown">~$25/person (wagyu ramen)</div>
                     <a href="https://www.google.com/maps/search/Moon+Ramen+Kyoto+Nishiki" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.japan-guide.com/e/e3931.html" target="_blank" class="link-btn">📖 Nishiki Market Guide</a>
                 </div>
 
                 <div class="activity-card">
                     <span class="activity-type nightlife">🍶 Nightlife</span>
                     <div class="activity-title">Jam and Sake Bar (Gion)</div>
                     <div class="review">"Very chill sake spot. Sake is strong so be ready. Good vibes"</div>
+                    <div class="cost-display">~$120-160 total</div>
+                    <div class="cost-breakdown">~$30-40/person for sake + snacks</div>
                     <a href="https://www.google.com/maps/search/Jam+and+Sake+Kyoto" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.japan-guide.com/e/e3902.html" target="_blank" class="link-btn">📖 Gion Guide</a>
                 </div>
 
                 <div class="activity-card">
@@ -458,6 +784,19 @@
                     <div class="cost-display">$360.72 total</div>
                     <div class="cost-breakdown">$90.18/person</div>
                     <a href="https://www.google.com/maps/place/Nara+Park" target="_blank" class="link-btn">📍 Nara Park</a>
+                    <a href="https://www.viator.com/searchResults/all?text=Nara+morning+tour" target="_blank" class="link-btn">🎫 Book Tour</a>
+                    <a href="https://www.japan-guide.com/e/e4100_nara.html" target="_blank" class="link-btn">📖 Nara Guide</a>
+                </div>
+
+                <div class="activity-card">
+                    <span class="activity-type experience">🐒 Monkey Park</span>
+                    <div class="activity-title">Arashiyama Monkey Park Iwatayama</div>
+                    <p>Mountain park with wild Japanese macaque monkeys • Amazing views of Kyoto</p>
+                    <div class="cost-display">~$24 total</div>
+                    <div class="cost-breakdown">~$6/person entrance fee</div>
+                    <a href="https://www.google.com/maps/place/Arashiyama+Monkey+Park+Iwatayama" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.japan-guide.com/e/e3912.html" target="_blank" class="link-btn">📖 Guide</a>
+                    <a href="https://www.kmpi.co.jp/english/" target="_blank" class="link-btn">ℹ️ Official Site</a>
                 </div>
 
                 <div class="activity-card">
@@ -465,7 +804,8 @@
                     <div class="activity-title">Ninja Hands-on Lesson</div>
                     <div class="cost-display">$374.60 total</div>
                     <div class="cost-breakdown">$93.65/person</div>
-                    <a href="https://www.viator.com/searchResults/all?text=Kyoto+ninja" target="_blank" class="link-btn">🎫 Book</a>
+                    <a href="https://www.viator.com/searchResults/all?text=Kyoto+ninja" target="_blank" class="link-btn">🎫 Book on Viator</a>
+                    <a href="https://mai-ko.com/culture/ninja-experience/" target="_blank" class="link-btn">ℹ️ Info</a>
                 </div>
             </div>
 
@@ -477,9 +817,11 @@
 
                 <div class="activity-card">
                     <span class="activity-type transport">🚄 Transport</span>
-                    <div class="activity-title">Train Kyoto → Osaka</div>
+                    <div class="activity-title">Shinkansen Kyoto → Osaka</div>
                     <div class="cost-display">$94.16 total</div>
                     <div class="cost-breakdown">$23.54/person</div>
+                    <a href="https://www.jrpass.com/" target="_blank" class="link-btn">🎫 JR Pass Info</a>
+                    <a href="https://www.hyperdia.com/en/" target="_blank" class="link-btn">🚄 Route Planner</a>
                 </div>
 
                 <div class="activity-card">
@@ -489,13 +831,18 @@
                     <div class="cost-display">$863.70 total</div>
                     <div class="cost-breakdown">$215.93/person</div>
                     <a href="https://www.booking.com/search.html?ss=THE+LIVELY+OSAKA" target="_blank" class="link-btn">🏨 Book</a>
+                    <a href="https://www.google.com/maps/search/THE+LIVELY+OSAKA+HONMACHI" target="_blank" class="link-btn">📍 Map</a>
                 </div>
 
                 <div class="activity-card">
                     <span class="activity-type experience">🏯 Sightseeing</span>
-                    <div class="activity-title">Umeda Sky Tower</div>
+                    <div class="activity-title">Umeda Sky Building</div>
                     <div class="review">⭐ "Restaurant in basement for lunch is fire. Beef and rice special is gas"</div>
+                    <div class="cost-display">~$120 total</div>
+                    <div class="cost-breakdown">~$12/person entrance + ~$18/person lunch</div>
                     <a href="https://www.google.com/maps/place/Umeda+Sky+Building" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.skybldg.co.jp/en/" target="_blank" class="link-btn">ℹ️ Official Site</a>
+                    <a href="https://www.japan-guide.com/e/e4000.html" target="_blank" class="link-btn">📖 Osaka Guide</a>
                 </div>
 
                 <div class="activity-card">
@@ -503,7 +850,8 @@
                     <div class="activity-title">Udon Making Class</div>
                     <div class="cost-display">$208.96 total</div>
                     <div class="cost-breakdown">$52.24/person</div>
-                    <a href="https://www.viator.com/searchResults/all?text=Osaka+udon+class" target="_blank" class="link-btn">🎫 Book</a>
+                    <a href="https://www.viator.com/searchResults/all?text=Osaka+udon+class" target="_blank" class="link-btn">🎫 Book on Viator</a>
+                    <a href="https://www.getyourguide.com/osaka-l193/cooking-classes-tc182/" target="_blank" class="link-btn">🎫 GetYourGuide</a>
                 </div>
 
                 <div class="activity-card">
@@ -513,13 +861,18 @@
                     <div class="cost-display">$257.00 total</div>
                     <div class="cost-breakdown">$64.25/person</div>
                     <a href="https://www.usj.co.jp/web/en/us" target="_blank" class="link-btn">🎫 Official Site</a>
+                    <a href="https://www.google.com/maps/place/Universal+Studios+Japan" target="_blank" class="link-btn">📍 Map</a>
+                    <a href="https://www.klook.com/en-US/activity/226-universal-studios-japan-osaka/" target="_blank" class="link-btn">🎫 Buy Tickets</a>
                 </div>
 
                 <div class="activity-card">
                     <span class="activity-type nightlife">🍻 Nightlife</span>
                     <div class="activity-title">Voyager Bar (Dotonbori)</div>
                     <div class="review">⭐ "All you can drink $30. Tourist bar but super fun. We all got lit here"</div>
+                    <div class="cost-display">~$120 total</div>
+                    <div class="cost-breakdown">~$30/person all-you-can-drink</div>
                     <a href="https://www.google.com/maps/search/Voyager+Stand+Bar+Osaka" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.japan-guide.com/e/e4001.html" target="_blank" class="link-btn">📖 Dotonbori Guide</a>
                     <a href="https://www.reddit.com/r/JapanTravel/search?q=osaka+nightlife" target="_blank" class="link-btn">💬 More Bars</a>
                 </div>
 
@@ -529,6 +882,7 @@
                     <div class="cost-display">$16.00 total</div>
                     <div class="cost-breakdown">$4.00/person</div>
                     <a href="https://www.google.com/maps/place/Katsuoji+Temple" target="_blank" class="link-btn">📍 Location</a>
+                    <a href="https://www.japan-guide.com/e/e4009.html" target="_blank" class="link-btn">📖 Guide</a>
                 </div>
             </div>
 
@@ -540,9 +894,11 @@
 
                 <div class="activity-card">
                     <span class="activity-type transport">🚄 Transport</span>
-                    <div class="activity-title">Train Osaka → Tokyo</div>
+                    <div class="activity-title">Shinkansen Osaka → Tokyo</div>
                     <div class="cost-display">$454.96 total</div>
                     <div class="cost-breakdown">$113.74/person</div>
+                    <a href="https://www.jrpass.com/" target="_blank" class="link-btn">🎫 JR Pass Info</a>
+                    <a href="https://www.hyperdia.com/en/" target="_blank" class="link-btn">🚄 Route Planner</a>
                 </div>
 
                 <div class="activity-card">
@@ -552,51 +908,742 @@
                     <div class="cost-display">$327.73 total</div>
                     <div class="cost-breakdown">$81.93/person</div>
                     <a href="https://www.hvf.jp/eng/haneda-airport/" target="_blank" class="link-btn">🏨 Official Site</a>
+                    <a href="https://www.booking.com/search.html?ss=Hotel+Villa+Fontaine+Grand+Haneda" target="_blank" class="link-btn">🏨 Book</a>
+                    <a href="https://www.google.com/maps/search/Hotel+Villa+Fontaine+Grand+Haneda" target="_blank" class="link-btn">📍 Map</a>
                 </div>
 
                 <div class="activity-card">
                     <span class="activity-type food">🍣 Must Do Before Leaving</span>
                     <div class="activity-title">Toyosu Fish Market (7am)</div>
                     <div class="review">⭐ "Best sushi of your life. Omakase at the bar downstairs. Go at 7am before anything else"</div>
+                    <div class="cost-display">~$200-400 total</div>
+                    <div class="cost-breakdown">~$50-100/person for omakase sushi</div>
                     <a href="https://www.google.com/maps/place/Toyosu+Market" target="_blank" class="link-btn">📍 Market</a>
                     <a href="https://www.reddit.com/r/JapanTravel/search?q=toyosu+sushi" target="_blank" class="link-btn">💬 Tips</a>
+                    <a href="https://www.shijou.metro.tokyo.lg.jp/en/" target="_blank" class="link-btn">ℹ️ Official Site</a>
+                </div>
+            </div>
+
+            <!-- RETURN FLIGHT Oct 26 -->
+            <div class="day-section">
+                <div class="day-header">
+                    <h2>✈️ October 26, 2025 • Return Home</h2>
+                </div>
+
+                <div class="activity-card">
+                    <span class="activity-type transport">✈️ Return Flight</span>
+                    <div class="activity-title">United Airlines UA 882</div>
+                    <p><strong>Departure:</strong> 5:15 PM JST from Tokyo Haneda (HND) Terminal 3</p>
+                    <p><strong>Arrival:</strong> 3:10 PM CDT same day at Chicago O'Hare (ORD) Terminal 5</p>
+                    <p><strong>Duration:</strong> 11h 55min • <strong>Distance:</strong> 6,287 miles</p>
+                    <p><strong>Aircraft:</strong> Boeing 787-10</p>
+                    <div class="review">⏰ Arrives same day due to International Date Line crossing</div>
+                    <a href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpEEgoyMDI1LTEwLTEyIh8KA09SRBIKMjAyNS0xMC0xMhoDSE5EKgJVQTIDODgxagwIAhIIL20vMDFfZDRyBwgBEgNITkQaRBIKMjAyNS0xMC0yNiIfCgNITkQSCjIwMjUtMTAtMjYaA09SRCoCVUEyAzg4MmoHCAESA0hORHIMCAISCC9tLzAxX2Q0QAFIAXABggELCP___________wGYAQE&tfu=CmxDalJJZFd4TFpHdE1ObkpGUzFWQlFWcDZSVkZDUnkwdExTMHRMUzB0TFMxdmVXOWhOMEZCUVVGQlIycHNhV2k0UW1WalluZEJFZ1ZWUVRnNE1ob0xDT1hPREJBQ0dnTlZVMFE0SEhEbHpndz0SAggAIgYKATAKATE" target="_blank" class="link-btn">✈️ Flight Details</a>
+                    <a href="https://www.flightaware.com/live/flight/UAL882" target="_blank" class="link-btn">📊 Track Live</a>
+                    <a href="https://www.google.com/maps/place/Tokyo+Haneda+Airport" target="_blank" class="link-btn">📍 HND Map</a>
+                    <a href="https://www.google.com/maps/place/Chicago+O'Hare+International+Airport" target="_blank" class="link-btn">📍 ORD Map</a>
                 </div>
             </div>
         </div>
 
-        <!-- BUDGET TAB -->
-        <div id="budget" class="tab-content">
-            <h2 style="margin-bottom: 20px;">Budget Tracker</h2>
-            <div class="budget-tracker">
-                <h3>Add Custom Expenses</h3>
-                <div class="budget-input">
-                    <input type="text" id="expense-name" placeholder="Expense name (e.g., Dinner at Izakaya)">
-                    <input type="number" id="expense-amount" placeholder="Amount ($)">
-                    <button onclick="addExpense()">Add Expense</button>
+        <!-- CALENDAR TAB -->
+        <div id="calendar" class="tab-content">
+            <h2 style="margin-bottom: 20px;">October 2025 Calendar View</h2>
+
+            <div class="calendar-header">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+
+            <div class="calendar-grid">
+                <!-- Week 1: Oct 5-11 (before trip) -->
+                <div class="calendar-day inactive"><div class="calendar-date">5</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">6</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">7</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">8</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">9</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">10</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">11</div></div>
+
+                <!-- Week 2: Oct 12-18 -->
+                <div class="calendar-day active">
+                    <div class="calendar-date">12</div>
+                    <div class="calendar-location">✈️ Departure</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">UA 881: ORD → HND (12:50 PM)</div>
+                    </div>
                 </div>
-                <div class="expense-list" id="expense-list"></div>
-                <div style="margin-top: 20px; padding: 20px; background: white; border-radius: 10px;">
-                    <h3>Custom Expenses Total</h3>
-                    <div style="font-size: 2em; color: #ff6b6b; font-weight: bold;" id="custom-total">$0.00</div>
-                    <p style="color: #666; margin-top: 10px;">Per person: <span id="custom-per-person">$0.00</span></p>
+                <div class="calendar-day active">
+                    <div class="calendar-date">13</div>
+                    <div class="calendar-location">📍 Tokyo</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Arrive HND (3:55 PM)</div>
+                        <div class="calendar-activity">Check-in East One Hotel</div>
+                        <div class="calendar-activity">Explore Tokyo Station area</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">14</div>
+                    <div class="calendar-location">📍 Tokyo - East</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Asakusa: Sensoji Temple</div>
+                        <div class="calendar-activity">Lunch: Wagyu Bros</div>
+                        <div class="calendar-activity">Explore Asakusa market</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">15</div>
+                    <div class="calendar-location">📍 Tokyo - West</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Harajuku: Takeshita shopping</div>
+                        <div class="calendar-activity">Shibuya Crossing</div>
+                        <div class="calendar-activity">Night: CE LA VI Club</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">16</div>
+                    <div class="calendar-location">📍 Tokyo - Central</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Ginza: Jangara Ramen</div>
+                        <div class="calendar-activity">Ginza shopping district</div>
+                        <div class="calendar-activity">Imperial Palace area</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">17</div>
+                    <div class="calendar-location">📍 Tokyo → Kanazawa</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Shinkansen to Kanazawa</div>
+                        <div class="calendar-activity">Check-in SOKI KANAZAWA</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">18</div>
+                    <div class="calendar-location">📍 Kanazawa</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Kenrokuen Garden tea ceremony</div>
+                        <div class="calendar-activity">Samurai & Geisha cultural tour</div>
+                    </div>
+                </div>
+
+                <!-- Week 3: Oct 19-25 -->
+                <div class="calendar-day active">
+                    <div class="calendar-date">19</div>
+                    <div class="calendar-location">📍 Kanazawa → Kyoto</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Train to Kyoto</div>
+                        <div class="calendar-activity">Check-in MONday KYOTO</div>
+                        <div class="calendar-activity">Explore Gion district</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">20</div>
+                    <div class="calendar-location">📍 Kyoto - South</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Fushimi Inari (early morning)</div>
+                        <div class="calendar-activity">E-bike tour (Central/East)</div>
+                        <div class="calendar-activity">Gion: Jam and Sake Bar</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">21</div>
+                    <div class="calendar-location">📍 Kyoto - West</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Arashiyama: Monkey Park</div>
+                        <div class="calendar-activity">Arashiyama: Bamboo Forest</div>
+                        <div class="calendar-activity">Downtown: Moon Ramen & Nishiki</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">22</div>
+                    <div class="calendar-location">📍 Kyoto → Osaka</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Train to Osaka</div>
+                        <div class="calendar-activity">Check-in THE LIVELY</div>
+                        <div class="calendar-activity">Explore Dotonbori</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">23</div>
+                    <div class="calendar-location">📍 Osaka</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Universal Studios Japan</div>
+                        <div class="calendar-activity">Super Nintendo World</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">24</div>
+                    <div class="calendar-location">📍 Osaka</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Umeda Sky Building + lunch</div>
+                        <div class="calendar-activity">Udon making class</div>
+                        <div class="calendar-activity">Voyager Bar (night)</div>
+                    </div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="calendar-date">25</div>
+                    <div class="calendar-location">📍 Osaka → Tokyo</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Katsuo-ji Temple</div>
+                        <div class="calendar-activity">Shinkansen to Tokyo</div>
+                        <div class="calendar-activity">Hotel Villa Fontaine Haneda</div>
+                    </div>
+                </div>
+
+                <!-- Week 4: Oct 26-Nov 1 -->
+                <div class="calendar-day active">
+                    <div class="calendar-date">26</div>
+                    <div class="calendar-location">✈️ Return Home</div>
+                    <div class="calendar-activities">
+                        <div class="calendar-activity">Toyosu Fish Market (7am)</div>
+                        <div class="calendar-activity">UA 882: HND → ORD (5:15 PM)</div>
+                        <div class="calendar-activity">Arrive Chicago (3:10 PM)</div>
+                    </div>
+                </div>
+                <div class="calendar-day inactive"><div class="calendar-date">27</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">28</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">29</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">30</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">31</div></div>
+                <div class="calendar-day inactive"><div class="calendar-date">1</div></div>
+            </div>
+        </div>
+
+        <!-- MAP TAB -->
+        <div id="map" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Interactive City Maps</h2>
+
+            <!-- City Selector -->
+            <div id="city-selector" class="city-selector">
+                <div class="city-card" onclick="showCityMap('tokyo')">
+                    <h3>🗼 Tokyo</h3>
+                    <p>Oct 13-17 & Oct 25-26</p>
+                    <p style="margin-top: 10px;">6 days • 8+ activities</p>
+                </div>
+                <div class="city-card" onclick="showCityMap('kanazawa')">
+                    <h3>🏯 Kanazawa</h3>
+                    <p>Oct 17-19</p>
+                    <p style="margin-top: 10px;">2 days • 3 activities</p>
+                </div>
+                <div class="city-card" onclick="showCityMap('kyoto')">
+                    <h3>⛩️ Kyoto</h3>
+                    <p>Oct 19-22</p>
+                    <p style="margin-top: 10px;">3 days • 7+ activities</p>
+                </div>
+                <div class="city-card" onclick="showCityMap('osaka')">
+                    <h3>🍜 Osaka</h3>
+                    <p>Oct 22-25</p>
+                    <p style="margin-top: 10px;">3 days • 5+ activities</p>
                 </div>
             </div>
 
-            <div class="cost-summary" style="margin-top: 30px;">
-                <div class="cost-card">
-                    <h3>Pre-Booked Total</h3>
-                    <div class="amount">$3,687</div>
-                    <p style="font-size: 0.9em; margin-top: 10px;">$922/person</p>
+            <!-- Tokyo Map -->
+            <div id="tokyo-map" class="map-container">
+                <button class="back-button" onclick="backToCitySelector()">← Back to Cities</button>
+                <h2>🗼 Tokyo Activities Map</h2>
+
+                <div class="custom-map" style="background-image: url('https://tile.openstreetmap.org/12/3638/1612.png'), url('https://tile.openstreetmap.org/12/3639/1612.png'), url('https://tile.openstreetmap.org/12/3638/1613.png'), url('https://tile.openstreetmap.org/12/3639/1613.png'); background-size: 50% 50%; background-position: 0 0, 50% 0, 0 50%, 50% 50%; background-repeat: no-repeat;">
+
+                    <!-- Area Labels -->
+                    <div class="area-label" style="top: 8%; left: 70%;">ASAKUSA</div>
+                    <div class="area-label" style="top: 42%; left: 45%;">CENTRAL</div>
+                    <div class="area-label" style="top: 65%; left: 12%;">SHIBUYA</div>
+                    <div class="area-label" style="top: 78%; left: 75%;">TOYOSU</div>
+
+                    <!-- Hotel Pin (Tokyo Station area) -->
+                    <div class="map-pin" style="top: 50%; left: 58%;">
+                        <div class="pin-icon pin-hotel">
+                            <div class="pin-text">🏨</div>
+                        </div>
+                        <div class="pin-label">East One Hotel</div>
+                    </div>
+
+                    <!-- Asakusa Area (Northeast) -->
+                    <div class="map-pin" style="top: 20%; left: 78%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">⛩️</div>
+                        </div>
+                        <div class="pin-label">Sensoji Temple</div>
+                    </div>
+
+                    <div class="map-pin" style="top: 25%; left: 75%;">
+                        <div class="pin-icon pin-food">
+                            <div class="pin-text">🍔</div>
+                        </div>
+                        <div class="pin-label">Wagyu Bros</div>
+                    </div>
+
+                    <!-- Ginza Area (Central) -->
+                    <div class="map-pin" style="top: 55%; left: 62%;">
+                        <div class="pin-icon pin-food">
+                            <div class="pin-text">🍜</div>
+                        </div>
+                        <div class="pin-label">Jangara Ramen</div>
+                    </div>
+
+                    <!-- Harajuku/Shibuya Area (West) -->
+                    <div class="map-pin" style="top: 58%; left: 25%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🛍️</div>
+                        </div>
+                        <div class="pin-label">Takeshita Street</div>
+                    </div>
+
+                    <div class="map-pin" style="top: 70%; left: 22%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🚶</div>
+                        </div>
+                        <div class="pin-label">Shibuya Crossing</div>
+                    </div>
+
+                    <div class="map-pin" style="top: 72%; left: 18%;">
+                        <div class="pin-icon pin-nightlife">
+                            <div class="pin-text">🍸</div>
+                        </div>
+                        <div class="pin-label">CE LA VI Club</div>
+                    </div>
+
+                    <!-- Toyosu (Southeast) -->
+                    <div class="map-pin" style="top: 80%; left: 80%;">
+                        <div class="pin-icon pin-food">
+                            <div class="pin-text">🍣</div>
+                        </div>
+                        <div class="pin-label">Toyosu Fish Market</div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="map-legend">
+                        <h4 style="margin-bottom: 10px; font-size: 0.9em;">Map Legend</h4>
+                        <div class="legend-item">
+                            <div class="legend-color pin-hotel"></div>
+                            <span>Hotels</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-food"></div>
+                            <span>Food</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-attraction"></div>
+                            <span>Attractions</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-nightlife"></div>
+                            <span>Nightlife</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="cost-card">
-                    <h3>Custom Expenses</h3>
-                    <div class="amount" id="custom-total-card">$0</div>
-                    <p style="font-size: 0.9em; margin-top: 10px;"><span id="custom-per-person-card">$0</span>/person</p>
+
+                <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    📍 <strong>Hover over pins</strong> to see location names! Notice how activities are grouped by area to minimize travel.
+                </p>
+
+                <div class="location-list">
+                    <h3 style="margin-bottom: 15px;">📍 Tokyo Locations by Area</h3>
+
+                    <div class="location-item">
+                        <h4>🏨 Tokyo Station Area</h4>
+                        <p>• East One Hotel (accommodation)</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🍜 Ginza Area</h4>
+                        <p>• Kyushu Jangara Ramen - Best ramen spot</p>
+                        <p>• Ginza shopping district</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>⛩️ Asakusa Area</h4>
+                        <p>• Sensoji Temple - Historic temple & market</p>
+                        <p>• Wagyu Bros - Best burger</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🛍️ Harajuku/Shibuya Area</h4>
+                        <p>• Takeshita Street - Shopping</p>
+                        <p>• Shibuya Crossing</p>
+                        <p>• CE LA VI Club - Rooftop nightlife</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🍣 Toyosu Area</h4>
+                        <p>• Toyosu Fish Market - 7am sushi omakase</p>
+                    </div>
                 </div>
-                <div class="cost-card">
-                    <h3>Grand Total</h3>
-                    <div class="amount" id="grand-total">$3,687</div>
-                    <p style="font-size: 0.9em; margin-top: 10px;"><span id="grand-per-person">$922</span>/person</p>
+            </div>
+
+            <!-- Kanazawa Map -->
+            <div id="kanazawa-map" class="map-container">
+                <button class="back-button" onclick="backToCitySelector()">← Back to Cities</button>
+                <h2>🏯 Kanazawa Activities Map</h2>
+
+                <div class="custom-map">
+                    <!-- Street Grid -->
+                    <div class="street-grid">
+                        <!-- Horizontal streets -->
+                        <div class="street-horizontal street-major" style="top: 35%;"></div>
+                        <div class="street-horizontal" style="top: 45%;"></div>
+                        <div class="street-horizontal street-major" style="top: 50%;"></div>
+                        <div class="street-horizontal" style="top: 60%;"></div>
+
+                        <!-- Vertical streets -->
+                        <div class="street-vertical street-major" style="left: 45%;"></div>
+                        <div class="street-vertical" style="left: 52%;"></div>
+                        <div class="street-vertical street-major" style="left: 60%;"></div>
+                    </div>
+
+                    <!-- Area Label -->
+                    <div class="area-label" style="top: 30%; left: 50%;">HISTORIC CENTER</div>
+
+                    <!-- Hotel -->
+                    <div class="map-pin" style="top: 50%; left: 45%;">
+                        <div class="pin-icon pin-hotel">
+                            <div class="pin-text">🏨</div>
+                        </div>
+                        <div class="pin-label">SOKI KANAZAWA</div>
+                    </div>
+
+                    <!-- Kenrokuen Garden -->
+                    <div class="map-pin" style="top: 40%; left: 55%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🌳</div>
+                        </div>
+                        <div class="pin-label">Kenrokuen Garden</div>
+                    </div>
+
+                    <!-- Samurai/Geisha Districts -->
+                    <div class="map-pin" style="top: 35%; left: 60%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🎎</div>
+                        </div>
+                        <div class="pin-label">Samurai & Geisha Districts</div>
+                    </div>
+
+                    <div class="map-legend">
+                        <h4 style="margin-bottom: 10px; font-size: 0.9em;">Map Legend</h4>
+                        <div class="legend-item">
+                            <div class="legend-color pin-hotel"></div>
+                            <span>Hotels</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-attraction"></div>
+                            <span>Attractions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    📍 <strong>Hover over pins!</strong> Kanazawa is compact - everything is walkable!
+                </p>
+
+                <div class="location-list">
+                    <h3 style="margin-bottom: 15px;">📍 Kanazawa Locations</h3>
+
+                    <div class="location-item">
+                        <h4>🏨 SOKI KANAZAWA</h4>
+                        <p>• Hotel accommodation (2 nights)</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🍵 Kenrokuen Garden</h4>
+                        <p>• Tea ceremony experience</p>
+                        <p>• One of Japan's three great gardens</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🎎 Historic Districts</h4>
+                        <p>• Samurai & Geisha cultural tour</p>
+                        <p>• Matcha tea experience</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kyoto Map -->
+            <div id="kyoto-map" class="map-container">
+                <button class="back-button" onclick="backToCitySelector()">← Back to Cities</button>
+                <h2>⛩️ Kyoto Activities Map</h2>
+
+                <div class="custom-map">
+                    <!-- Street Grid -->
+                    <div class="street-grid">
+                        <!-- Horizontal streets -->
+                        <div class="street-horizontal street-major" style="top: 30%;"></div>
+                        <div class="street-horizontal" style="top: 42%;"></div>
+                        <div class="street-horizontal street-major" style="top: 55%;"></div>
+                        <div class="street-horizontal" style="top: 70%;"></div>
+                        <div class="street-horizontal street-major" style="top: 80%;"></div>
+
+                        <!-- Vertical streets -->
+                        <div class="street-vertical street-major" style="left: 15%;"></div>
+                        <div class="street-vertical" style="left: 30%;"></div>
+                        <div class="street-vertical street-major" style="left: 48%;"></div>
+                        <div class="street-vertical" style="left: 58%;"></div>
+                        <div class="street-vertical street-major" style="left: 65%;"></div>
+                        <div class="street-vertical" style="left: 85%;"></div>
+                    </div>
+
+                    <!-- Area Labels -->
+                    <div class="area-label" style="top: 15%; left: 15%;">ARASHIYAMA<br>(WEST)</div>
+                    <div class="area-label" style="top: 45%; left: 50%;">CENTRAL<br>GION</div>
+                    <div class="area-label" style="bottom: 20%; left: 60%;">FUSHIMI<br>(SOUTH)</div>
+                    <div class="area-label" style="top: 10%; right: 10%;">NARA<br>(DAY TRIP)</div>
+
+                    <!-- Hotel -->
+                    <div class="map-pin" style="top: 55%; left: 48%;">
+                        <div class="pin-icon pin-hotel">
+                            <div class="pin-text">🏨</div>
+                        </div>
+                        <div class="pin-label">MONday KYOTO GOJO</div>
+                    </div>
+
+                    <!-- Fushimi Inari (South) -->
+                    <div class="map-pin" style="top: 75%; left: 65%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">⛩️</div>
+                        </div>
+                        <div class="pin-label">Fushimi Inari</div>
+                    </div>
+
+                    <!-- Arashiyama (West) -->
+                    <div class="map-pin" style="top: 35%; left: 18%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🌳</div>
+                        </div>
+                        <div class="pin-label">Bamboo Forest</div>
+                    </div>
+
+                    <div class="map-pin" style="top: 30%; left: 22%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🐒</div>
+                        </div>
+                        <div class="pin-label">Monkey Park</div>
+                    </div>
+
+                    <!-- Central/Gion -->
+                    <div class="map-pin" style="top: 48%; left: 55%;">
+                        <div class="pin-icon pin-food">
+                            <div class="pin-text">🍜</div>
+                        </div>
+                        <div class="pin-label">Nishiki Market / Moon Ramen</div>
+                    </div>
+
+                    <div class="map-pin" style="top: 52%; left: 58%;">
+                        <div class="pin-icon pin-nightlife">
+                            <div class="pin-text">🍶</div>
+                        </div>
+                        <div class="pin-label">Jam and Sake Bar (Gion)</div>
+                    </div>
+
+                    <!-- Nara Day Trip (East) -->
+                    <div class="map-pin" style="top: 20%; left: 82%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🦌</div>
+                        </div>
+                        <div class="pin-label">Nara Park</div>
+                    </div>
+
+                    <div class="map-legend">
+                        <h4 style="margin-bottom: 10px; font-size: 0.9em;">Map Legend</h4>
+                        <div class="legend-item">
+                            <div class="legend-color pin-hotel"></div>
+                            <span>Hotels</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-food"></div>
+                            <span>Food</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-attraction"></div>
+                            <span>Attractions</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-nightlife"></div>
+                            <span>Nightlife</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    📍 <strong>Hover over pins!</strong> See how activities group by area: South (Fushimi), West (Arashiyama), Central (Gion) - minimizing travel time!
+                </p>
+
+                <div class="location-list">
+                    <h3 style="margin-bottom: 15px;">📍 Kyoto Locations by Area</h3>
+
+                    <div class="location-item">
+                        <h4>🏨 Gojo Area</h4>
+                        <p>• MONday KYOTO GOJO (accommodation)</p>
+                        <p>• 21 min walk from Kyoto Station</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>⛩️ Fushimi Inari</h4>
+                        <p>• Early morning hiking tour</p>
+                        <p>• Thousands of torii gates</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🌳 Arashiyama Area (West)</h4>
+                        <p>• Monkey Park Iwatayama</p>
+                        <p>• Bamboo Forest</p>
+                        <p>• E-bike tour destination</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🏮 Gion/Downtown</h4>
+                        <p>• Nishiki Market - Moon Ramen</p>
+                        <p>• Jam and Sake Bar</p>
+                        <p>• Traditional geisha district</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🦌 Nara Day Trip</h4>
+                        <p>• Early morning tour to Nara Park</p>
+                        <p>• Feed wild deer</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🥷 Central Kyoto</h4>
+                        <p>• Ninja hands-on lesson</p>
+                        <p>• Hidden E-bike tour</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Osaka Map -->
+            <div id="osaka-map" class="map-container">
+                <button class="back-button" onclick="backToCitySelector()">← Back to Cities</button>
+                <h2>🍜 Osaka Activities Map</h2>
+
+                <div class="custom-map">
+                    <!-- Street Grid -->
+                    <div class="street-grid">
+                        <!-- Horizontal streets -->
+                        <div class="street-horizontal street-major" style="top: 25%;"></div>
+                        <div class="street-horizontal" style="top: 35%;"></div>
+                        <div class="street-horizontal street-major" style="top: 52%;"></div>
+                        <div class="street-horizontal" style="top: 65%;"></div>
+                        <div class="street-horizontal street-major" style="top: 75%;"></div>
+
+                        <!-- Vertical streets -->
+                        <div class="street-vertical street-major" style="left: 18%;"></div>
+                        <div class="street-vertical" style="left: 35%;"></div>
+                        <div class="street-vertical street-major" style="left: 52%;"></div>
+                        <div class="street-vertical" style="left: 62%;"></div>
+                        <div class="street-vertical street-major" style="left: 78%;"></div>
+                    </div>
+
+                    <!-- Area Labels -->
+                    <div class="area-label" style="top: 18%; left: 42%;">UMEDA</div>
+                    <div class="area-label" style="top: 48%; left: 48%;">HONMACHI</div>
+                    <div class="area-label" style="top: 68%; left: 52%;">DOTONBORI<br>NAMBA</div>
+                    <div class="area-label" style="top: 32%; left: 12%;">UNIVERSAL<br>STUDIOS</div>
+                    <div class="area-label" style="top: 8%; left: 78%;">TEMPLE<br>(NORTH)</div>
+
+                    <!-- Hotel (Honmachi) -->
+                    <div class="map-pin" style="top: 55%; left: 52%;">
+                        <div class="pin-icon pin-hotel">
+                            <div class="pin-text">🏨</div>
+                        </div>
+                        <div class="pin-label">THE LIVELY OSAKA</div>
+                    </div>
+
+                    <!-- Dotonbori/Namba (South) -->
+                    <div class="map-pin" style="top: 72%; left: 58%;">
+                        <div class="pin-icon pin-nightlife">
+                            <div class="pin-text">🍻</div>
+                        </div>
+                        <div class="pin-label">Dotonbori / Voyager Bar</div>
+                    </div>
+
+                    <!-- Umeda Sky Building (North) -->
+                    <div class="map-pin" style="top: 28%; left: 48%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🏙️</div>
+                        </div>
+                        <div class="pin-label">Umeda Sky Building</div>
+                    </div>
+
+                    <!-- Universal Studios (West) -->
+                    <div class="map-pin" style="top: 40%; left: 20%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">🎢</div>
+                        </div>
+                        <div class="pin-label">Universal Studios Japan</div>
+                    </div>
+
+                    <!-- Katsuo-ji Temple (North) -->
+                    <div class="map-pin" style="top: 18%; left: 78%;">
+                        <div class="pin-icon pin-attraction">
+                            <div class="pin-text">⛩️</div>
+                        </div>
+                        <div class="pin-label">Katsuo-ji Temple</div>
+                    </div>
+
+                    <div class="map-legend">
+                        <h4 style="margin-bottom: 10px; font-size: 0.9em;">Map Legend</h4>
+                        <div class="legend-item">
+                            <div class="legend-color pin-hotel"></div>
+                            <span>Hotels</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-attraction"></div>
+                            <span>Attractions</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color pin-nightlife"></div>
+                            <span>Nightlife</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    📍 <strong>Hover over pins!</strong> Dotonbori/Namba = nightlife hub, Umeda = city views, Universal Studios = full day trip!
+                </p>
+
+                <div class="location-list">
+                    <h3 style="margin-bottom: 15px;">📍 Osaka Locations by Area</h3>
+
+                    <div class="location-item">
+                        <h4>🏨 Honmachi Area</h4>
+                        <p>• THE LIVELY OSAKA HONMACHI (accommodation)</p>
+                        <p>• Breakfast included</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🍻 Dotonbori/Namba Area</h4>
+                        <p>• Voyager Bar - All you can drink</p>
+                        <p>• Famous street food & nightlife</p>
+                        <p>• Dotonbori canal & neon lights</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🏙️ Umeda Area</h4>
+                        <p>• Umeda Sky Building</p>
+                        <p>• Basement restaurant (beef & rice special)</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🎢 Universal Studios</h4>
+                        <p>• Universal Studios Japan</p>
+                        <p>• Super Nintendo World</p>
+                        <p>• Harry Potter world</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>⛩️ Katsuo-ji Temple</h4>
+                        <p>• Mountain temple north of Osaka</p>
+                        <p>• Peaceful day trip option</p>
+                    </div>
+
+                    <div class="location-item">
+                        <h4>🍜 Cooking Class</h4>
+                        <p>• Udon making class (location varies)</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -758,46 +1805,17 @@
             document.getElementById(tabName).classList.add('active');
         }
 
-        let expenses = [];
-        function addExpense() {
-            const name = document.getElementById('expense-name').value;
-            const amount = parseFloat(document.getElementById('expense-amount').value);
-            if (!name || !amount) return alert('Please fill in both fields');
-            expenses.push({name, amount});
-            document.getElementById('expense-name').value = '';
-            document.getElementById('expense-amount').value = '';
-            renderExpenses();
+        // Map tab functions
+        function showCityMap(city) {
+            document.getElementById('city-selector').style.display = 'none';
+            document.getElementById(city + '-map').classList.add('active');
         }
 
-        function removeExpense(index) {
-            expenses.splice(index, 1);
-            renderExpenses();
-        }
-
-        function renderExpenses() {
-            const list = document.getElementById('expense-list');
-            const total = expenses.reduce((sum, e) => sum + e.amount, 0);
-            const perPerson = total / 4;
-
-            list.innerHTML = expenses.map((e, i) => `
-                <div class="expense-item">
-                    <div>
-                        <strong>${e.name}</strong><br>
-                        <span style="color: #666;">Total: $${e.amount.toFixed(2)} • Per person: $${(e.amount/4).toFixed(2)}</span>
-                    </div>
-                    <button onclick="removeExpense(${i})">Remove</button>
-                </div>
-            `).join('');
-
-            document.getElementById('custom-total').textContent = `$${total.toFixed(2)}`;
-            document.getElementById('custom-per-person').textContent = `$${perPerson.toFixed(2)}`;
-            document.getElementById('custom-total-card').textContent = `$${Math.round(total)}`;
-            document.getElementById('custom-per-person-card').textContent = `$${Math.round(perPerson)}`;
-
-            const grandTotal = 3687 + total;
-            const grandPerPerson = grandTotal / 4;
-            document.getElementById('grand-total').textContent = `$${Math.round(grandTotal)}`;
-            document.getElementById('grand-per-person').textContent = `$${Math.round(grandPerPerson)}`;
+        function backToCitySelector() {
+            document.querySelectorAll('.map-container').forEach(map => {
+                map.classList.remove('active');
+            });
+            document.getElementById('city-selector').style.display = 'grid';
         }
     </script>
 </body>
